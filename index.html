@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>和食便當 訂購</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@600;900&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  溫暖、手作、像巷口的日式便當屋
+   IDEA   和紙菜單＋木製便當盒
+   PICTURE 每道便當用 SVG 畫成俯視的便當盒
+   COLOUR 和紙米白、朱紅、抹茶綠點綴、墨色文字
+   LAYOUT 上方暖簾標題 → 菜單卡片 → 單欄訂購表單＋金額 */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f7f0e3,#1c1712);--paper:light-dark(#fffaf0,#27201a);
+  --ink:light-dark(#2b2018,#f3e9d8);--sub:light-dark(#7a6656,#bfae98);
+  --red:#c8392b;--red2:light-dark(#a82c20,#e0584a);--wood:light-dark(#b98552,#8a5d34);
+  --line:light-dark(#e6d8c2,#3d3229);--matcha:light-dark(#6b8f3e,#9bbf6a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic","Noto Sans TC",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Zen Old Mincho","Noto Serif TC",serif;line-height:1.15;text-wrap:balance;margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== 暖簾標題區 ===== -->
+<style>
+.noren{background:var(--red);color:#fff7ea;position:relative;padding:34px 0 64px}
+.noren::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:40px;
+  background:linear-gradient(90deg,transparent 0 19.6%,var(--bg) 19.6% 20.4%,transparent 20.4% 39.6%,var(--bg) 39.6% 40.4%,transparent 40.4% 59.6%,var(--bg) 59.6% 60.4%,transparent 60.4% 79.6%,var(--bg) 79.6% 80.4%,transparent 80.4%)}
+.noren .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.mon{width:64px;height:64px;flex:none;border:2px solid #fff7ea;border-radius:50%;display:grid;place-items:center;font:900 30px "Zen Old Mincho",serif}
+.noren h1{font-size:clamp(32px,6vw,50px);letter-spacing:.06em}
+.noren p{margin:6px 0 0;opacity:.92}
+</style>
+<header class="noren">
+  <div class="wrap">
+    <div class="mon" aria-hidden="true">弁</div>
+    <div>
+      <h1>和食便當 訂購</h1>
+      <p>每日現做・炭火慢烤・選好便當，填好取餐資料就能送出訂單</p>
+    </div>
+  </div>
+</header>
+
+<!-- ===== 菜單 ===== -->
+<style>
+.menu{padding:28px 0 8px}
+.menu h2{font-size:32px;margin-bottom:6px}
+.note{color:var(--sub);font-size:14px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 6px 18px -12px rgba(80,40,10,.45);transition:transform .2s}
+.card:hover{transform:translateY(-3px)}
+.card svg{display:block;width:100%;height:auto;background:light-dark(#efe2cb,#2f261e)}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card h3{font-size:21px}
+.price{color:var(--red2);font-weight:700;font-size:20px;white-space:nowrap}
+.desc{color:var(--sub);font-size:14px;margin:0;flex:1}
+.tag{align-self:flex-start;font-size:13px;color:var(--matcha);border:1px solid currentColor;border-radius:99px;padding:0 10px}
+.qty{display:flex;align-items:center;justify-content:space-between;margin-top:8px;border-top:1px dashed var(--line);padding-top:10px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--red);background:transparent;color:var(--red2);font-size:22px;cursor:pointer}
+.step button:hover{background:var(--red);color:#fff}
+.step output{width:34px;text-align:center;font-weight:700;font-size:19px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--matcha);outline-offset:2px}
+</style>
+<main class="wrap">
+<section class="menu" aria-labelledby="mt">
+  <h2 id="mt">本日菜單</h2>
+  <p class="note">菜單與價格為範例內容，可依需求修改程式中的 MENU 陣列。</p>
+  <div class="grid" id="grid"></div>
+</section>
+
+<!-- ===== 訂購表單 ===== -->
+<style>
+.order{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;padding:36px 0 60px}
+@media(max-width:780px){.order{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px}
+.panel h2{font-size:28px;margin-bottom:14px}
+label{display:block;font-weight:500;margin:14px 0 6px}
+.req{color:var(--red2)}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;min-height:44px}
+textarea{min-height:84px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:420px){.row{grid-template-columns:1fr}}
+.err{color:var(--red2);font-size:14px;min-height:1.2em;margin:4px 0 0}
+.sum{position:sticky;top:16px;align-self:start}
+.lines{list-style:none;margin:0;padding:0}
+.lines li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.lines li span:last-child{white-space:nowrap}
+.empty{color:var(--sub);padding:10px 0}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0}
+.total b{font:900 clamp(30px,5vw,40px) "Zen Old Mincho",serif;color:var(--red2)}
+.send{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--red);color:#fff;font:700 18px inherit;font-family:inherit;cursor:pointer;letter-spacing:.1em}
+.send:disabled{opacity:.55;cursor:wait}
+.clear{width:100%;margin-top:8px;min-height:44px;background:transparent;border:1px solid var(--line);border-radius:12px;color:var(--sub);font:inherit;cursor:pointer}
+.msg{margin-top:12px;font-size:15px;min-height:1.4em}
+.msg.ok{color:var(--matcha)}.msg.bad{color:var(--red2)}
+</style>
+<section class="order" aria-label="訂購">
+  <form class="panel" id="form" novalidate>
+    <h2>取餐資料</h2>
+    <label for="name">姓名 <span class="req">*</span></label>
+    <input id="name" name="name" autocomplete="name" placeholder="例：王小明">
+    <p class="err" id="e-name"></p>
+
+    <label for="phone">手機 <span class="req">*</span></label>
+    <input id="phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxx">
+    <p class="err" id="e-phone"></p>
+
+    <div class="row">
+      <div>
+        <label for="date">取餐日期 <span class="req">*</span></label>
+        <input id="date" name="date" type="date">
+      </div>
+      <div>
+        <label for="time">取餐時段 <span class="req">*</span></label>
+        <select id="time" name="time"></select>
+      </div>
+    </div>
+    <p class="err" id="e-date"></p>
+
+    <label for="way">取餐方式</label>
+    <select id="way" name="way">
+      <option value="自取">到店自取</option>
+      <option value="外送">外送（滿 500 元）</option>
+    </select>
+
+    <label for="memo">備註</label>
+    <textarea id="memo" name="memo" placeholder="例：飯少一點、不要香菜、需要收據"></textarea>
+  </form>
+
+  <aside class="panel sum" aria-live="polite">
+    <h2>訂單明細</h2>
+    <ul class="lines" id="lines"></ul>
+    <div class="total"><span>合計</span><b id="total">NT$0</b></div>
+    <button class="send" id="send" type="button">送出訂單</button>
+    <button class="clear" id="clear" type="button">清空重填</button>
+    <p class="msg" id="msg"></p>
+  </aside>
+</section>
+</main>
+
+<!-- ===== 送出成功視窗 ===== -->
+<style>
+.dlg{position:fixed;inset:0;background:rgba(30,15,5,.55);display:none;place-items:center;padding:16px;z-index:9}
+.dlg.show{display:grid}
+.box{background:var(--paper);border-radius:16px;padding:26px;max-width:420px;width:100%;text-align:center;border-top:8px solid var(--red)}
+.box h3{font-size:28px;margin-bottom:8px}
+.box p{margin:6px 0;color:var(--sub)}
+.box button{margin-top:16px;min-height:44px;padding:0 28px;border-radius:10px;border:0;background:var(--red);color:#fff;font:inherit;cursor:pointer}
+footer{text-align:center;color:var(--sub);font-size:13px;padding:0 16px 32px}
+</style>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dt">
+  <div class="box">
+    <h3 id="dt">ありがとう！</h3>
+    <p>訂單已送出，編號 <b id="oid"></b></p>
+    <p id="dinfo"></p>
+    <button id="close" type="button">好的</button>
+  </div>
+</div>
+<footer>和食便當 · 練習用訂購頁（訂單透過 Webhook 傳送至 n8n）</footer>
+
+<script>
+{
+// ① n8n Webhook 網址（測試網址需在 n8n 按「Listen for test event」才收得到）
+const WEBHOOK_URL = 'https://julie-aiot.app.n8n.cloud/webhook-test/d0326ec8-2dfd-41a1-83d3-0a7269634338';
+
+// ② 菜單資料：main=主菜顏色、side=配菜顏色
+const MENU = [
+  {id:'karaage', name:'唐揚炸雞便當', price:110, desc:'醬油蒜香醃漬，外酥內嫩多汁', tag:'人氣 No.1', main:'#c9813a', side:'#e9c547'},
+  {id:'salmon',  name:'鹽烤鮭魚便當', price:135, desc:'厚切鮭魚炭火烤，佐檸檬與蘿蔔泥', tag:'主廚推薦', main:'#ec8a5c', side:'#8fb35a'},
+  {id:'teriyaki',name:'照燒豬排便當', price:120, desc:'甜鹹照燒醬，撒上白芝麻', tag:'', main:'#8a4a24', side:'#e9c547'},
+  {id:'gyudon',  name:'壽喜燒牛便當', price:140, desc:'牛五花與洋蔥慢燉，附溫泉蛋', tag:'', main:'#7a3b22', side:'#f2c14e'},
+  {id:'unagi',   name:'蒲燒鰻魚便當', price:220, desc:'整片蒲燒鰻，醬汁淋上白飯', tag:'限量', main:'#5e3216', side:'#8fb35a'},
+  {id:'veggie',  name:'蔬食玉子燒便當', price:95, desc:'高湯玉子燒、季節炊煮蔬菜', tag:'蛋奶素', main:'#f0c64a', side:'#6b8f3e'}
+];
+
+const $ = s => document.querySelector(s);
+const cart = {};                     // 記錄每個便當的數量 {id: qty}
+const money = n => 'NT$' + n.toLocaleString('zh-TW');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ③ 用 SVG 畫俯視的便當盒（白飯＋梅子＋主菜＋配菜）
+const bento = m => `<svg viewBox="0 0 320 190" role="img" aria-label="${esc(m.name)}示意圖">
+  <rect x="22" y="22" width="276" height="150" rx="16" fill="#3a2418"/>
+  <rect x="30" y="28" width="260" height="138" rx="12" fill="#6b3b22"/>
+  <rect x="38" y="36" width="130" height="122" rx="8" fill="#fbf6ea"/>
+  ${[...Array(14)].map((_,i)=>`<ellipse cx="${52+(i%5)*24}" cy="${54+Math.floor(i/5)*34}" rx="7" ry="4" fill="#efe6d2"/>`).join('')}
+  <circle cx="103" cy="97" r="13" fill="#c8392b"/><circle cx="99" cy="93" r="4" fill="#e7675a"/>
+  <rect x="176" y="36" width="106" height="72" rx="8" fill="#4a2a18"/>
+  <ellipse cx="208" cy="72" rx="24" ry="20" fill="${m.main}"/><ellipse cx="248" cy="74" rx="22" ry="18" fill="${m.main}" opacity=".9"/>
+  <ellipse cx="202" cy="64" rx="9" ry="5" fill="#fff" opacity=".25"/>
+  <rect x="176" y="114" width="50" height="44" rx="8" fill="#4a2a18"/>
+  <rect x="184" y="122" width="34" height="28" rx="5" fill="${m.side}"/>
+  <rect x="232" y="114" width="50" height="44" rx="8" fill="#4a2a18"/>
+  <path d="M242 148 q14 -30 30 0 z" fill="#7fae4a"/><circle cx="257" cy="128" r="5" fill="#e8553f"/>
+</svg>`;
+
+// ④ 產生菜單卡片
+$('#grid').innerHTML = MENU.map(m => `
+  <article class="card">
+    ${bento(m)}
+    <div class="body">
+      <div class="top"><h3>${esc(m.name)}</h3><span class="price">${money(m.price)}</span></div>
+      ${m.tag ? `<span class="tag">${esc(m.tag)}</span>` : ''}
+      <p class="desc">${esc(m.desc)}</p>
+      <div class="qty"><span>數量</span>
+        <div class="step">
+          <button type="button" data-id="${m.id}" data-d="-1" aria-label="${esc(m.name)} 減一">−</button>
+          <output id="q-${m.id}">0</output>
+          <button type="button" data-id="${m.id}" data-d="1" aria-label="${esc(m.name)} 加一">＋</button>
+        </div>
+      </div>
+    </div>
+  </article>`).join('');
+
+// ⑤ 加減數量（事件委派：一個監聽器管全部按鈕）
+$('#grid').addEventListener('click', e => {
+  const b = e.target.closest('button[data-id]'); if (!b) return;
+  const id = b.dataset.id;
+  cart[id] = Math.max(0, Math.min(30, (cart[id] || 0) + Number(b.dataset.d)));
+  $('#q-' + id).textContent = cart[id];
+  render();
+});
+
+// ⑥ 更新右側明細與總金額
+function items(){
+  return MENU.filter(m => cart[m.id] > 0)
+    .map(m => ({id:m.id, name:m.name, price:m.price, qty:cart[m.id], subtotal:m.price*cart[m.id]}));
+}
+function render(){
+  const list = items();
+  $('#lines').innerHTML = list.length
+    ? list.map(i => `<li><span>${esc(i.name)} × ${i.qty}</span><span>${money(i.subtotal)}</span></li>`).join('')
+    : '<li class="empty">還沒選便當喔，從上方菜單按「＋」加入</li>';
+  $('#total').textContent = money(list.reduce((s,i)=>s+i.subtotal,0));
+}
+
+// ⑦ 取餐日期預設今天（用本地時間，不用 toISOString 避免時區差一天）
+const pad = n => String(n).padStart(2,'0');
+const d = new Date();
+const today = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+$('#date').value = today; $('#date').min = today;
+$('#time').innerHTML = ['11:00','11:30','12:00','12:30','13:00','17:30','18:00','18:30']
+  .map(t => `<option>${t}</option>`).join('');
+
+// ⑧ 檢查表單
+function check(){
+  let ok = true;
+  const set = (id,msg) => { $('#e-'+id).textContent = msg; if (msg) ok = false; };
+  set('name',  $('#name').value.trim() ? '' : '請填寫姓名');
+  set('phone', /^09\d{8}$/.test($('#phone').value.trim()) ? '' : '請輸入 09 開頭的 10 碼手機');
+  set('date',  $('#date').value >= today ? '' : '取餐日期不能早於今天');
+  if (!items().length){ msg('請至少選一個便當 (｡•́︿•̀｡)', 'bad'); ok = false; }
+  return ok;
+}
+const msg = (t,c='') => { const m=$('#msg'); m.textContent=t; m.className='msg '+c; };
+
+// ⑨ 送出：把訂單打包成 JSON，POST 到 n8n Webhook
+$('#send').addEventListener('click', async () => {
+  msg('');
+  if (!check()) return;
+  const list = items();
+  const now = new Date();
+  const order = {
+    orderId: 'BT' + now.getFullYear() + pad(now.getMonth()+1) + pad(now.getDate()) + '-' + String(now.getTime()).slice(-5),
+    customer: { name: $('#name').value.trim(), phone: $('#phone').value.trim() },
+    pickup:   { date: $('#date').value, time: $('#time').value, method: $('#way').value },
+    items: list,
+    totalQty: list.reduce((s,i)=>s+i.qty,0),
+    totalAmount: list.reduce((s,i)=>s+i.subtotal,0),
+    note: $('#memo').value.trim(),
+    createdAt: now.toLocaleString('zh-TW', {hour12:false})
+  };
+  const btn = $('#send'); btn.disabled = true; btn.textContent = '傳送中…';
+  try {
+    const res = await fetch(WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(order)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    done(order);
+  } catch (err) {
+    console.error(err);
+    msg(String(err.message).startsWith('HTTP 404')
+      ? '送出失敗（404）：測試網址需要先在 n8n 按「Listen for test event」'
+      : '送出失敗：' + err.message + '，請檢查網路或 n8n 是否啟用', 'bad');
+  } finally {
+    btn.disabled = false; btn.textContent = '送出訂單';
+  }
+});
+
+// ⑩ 成功後顯示視窗並清空購物車
+function done(o){
+  $('#oid').textContent = o.orderId;
+  $('#dinfo').textContent = `${o.pickup.date} ${o.pickup.time} ${o.pickup.method}，共 ${o.totalQty} 個，${money(o.totalAmount)}`;
+  $('#dlg').classList.add('show'); $('#close').focus();
+  msg('訂單已送出 ✓', 'ok');
+  reset(false);
+}
+function reset(all = true){
+  for (const k in cart) { cart[k] = 0; $('#q-'+k).textContent = 0; }
+  if (all){ $('#form').reset(); $('#date').value = today; msg(''); document.querySelectorAll('.err').forEach(e=>e.textContent=''); }
+  render();
+}
+$('#clear').addEventListener('click', () => reset(true));
+$('#close').addEventListener('click', () => $('#dlg').classList.remove('show'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#dlg').classList.remove('show'); });
+
+render();
+}
+</script>
+</body>
+</html>
